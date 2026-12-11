@@ -1,0 +1,218 @@
+DOKUMENTASI DETEKSI DAN PERBAIKAN ERROR
+TUGAS PROYEK PENGEMBANGAN APLIKASI BERBASIS WEB #3
+
+------------------------------------------------------------------
+
+Nama Mahasiswa : Shifa Putri Rahmatya
+NPM            : 2514101038
+Mata Kuliah    : Pengembangan Aplikasi Berbasis Web
+Semester       : 3
+
+------------------------------------------------------------------
+
+1. ERROR SYNTAX (VARIABLE DEFINITION)
+------------------------------------------------------------------
+
+File           : proses-pendaftaran-2.php
+Baris (Est)    : 13
+
+Kode Awal      :
+sekolah = $_POST['sekolah_asal'];
+
+Pesan Error    :
+Parse error: syntax error, unexpected token "="
+
+Jenis Error    : Syntax Error
+
+Penyebab       :
+Variabel sekolah didefinisikan tanpa menggunakan tanda dollar ($) di depannya. Dalam PHP, setiap variabel harus diawali dengan tanda dollar ($).
+
+Perbaikan      :
+Menambahkan tanda dollar ($) sebelum nama variabel sekolah.
+
+Kode Baru      :
+$sekolah = $_POST['sekolah_asal'];
+
+------------------------------------------------------------------
+
+2. ERROR LOGIC / TYPO (REDIRECT URL)
+------------------------------------------------------------------
+
+File           : proses-pendaftaran-2.php
+Baris (Est)    : 23 dan 26
+
+Kode Awal      :
+header('Location: index.php?status=sukses');
+header('Location: index.php?status=gagal');
+
+Pesan Error    :
+Halaman tujuan tidak ditemukan (404 Not Found), apabila file index.php tidak tersedia di dalam proyek.
+
+Jenis Error    : Logic Error / Typo
+
+Penyebab       :
+Kode mengarahkan pengguna ke index.php, sedangkan file formulir yang diberikan bernama form-daftar.php. Jika memang tidak terdapat file index.php, proses redirect akan menuju halaman yang tidak tersedia.
+
+Perbaikan      :
+Mengganti tujuan redirect ke file formulir yang tersedia, yaitu form-daftar.php. Pastikan nama file pada server sama persis dengan nama yang ditulis pada kode.
+
+Kode Baru      :
+header('Location: form-daftar.php?status=sukses');
+exit;
+
+header('Location: form-daftar.php?status=gagal');
+exit;
+
+Catatan        :
+Jika proyek memang memiliki file index.php, redirect dapat tetap menggunakan index.php. Kesalahan ini bergantung pada susunan file proyek.
+
+------------------------------------------------------------------
+
+3. ERROR MARKUP (HTML DOCTYPE)
+------------------------------------------------------------------
+
+File           : form-daftar.php
+Baris (Est)    : 1
+
+Kode Awal      :
+<DOCTYPE >
+
+Pesan Error    :
+Deklarasi DOCTYPE tidak valid sehingga browser dapat menggunakan Quirks Mode dan menampilkan tata letak yang tidak konsisten dengan standar HTML5.
+
+Jenis Error    : HTML Markup Error
+
+Penyebab       :
+Penulisan deklarasi DOCTYPE tidak lengkap. Deklarasi HTML5 harus ditulis dengan format <!DOCTYPE html>.
+
+Perbaikan      :
+Mengganti deklarasi DOCTYPE dengan deklarasi HTML5 yang benar.
+
+Kode Baru      :
+<!DOCTYPE html>
+
+------------------------------------------------------------------
+
+4. ERROR RUNTIME (DATABASE CONNECTION)
+------------------------------------------------------------------
+
+File           : koneksi.php
+Baris (Est)    : 5
+
+Kode Awal      :
+$password = "12345";
+
+Pesan Error    :
+Access denied for user 'root'@'localhost'
+(using password: YES)
+
+Jenis Error    : Runtime Error / Database Connection Error
+
+Penyebab       :
+Password yang digunakan pada koneksi database mungkin tidak sesuai dengan konfigurasi MySQL di komputer. Pada instalasi XAMPP default, akun root sering kali menggunakan password kosong. Namun, konfigurasi setiap komputer dapat berbeda.
+
+Perbaikan      :
+Menyesuaikan nilai password dengan konfigurasi MySQL lokal. Jika akun root XAMPP tidak menggunakan password, ubah menjadi string kosong.
+
+Kode Baru      :
+$password = "";
+
+Catatan        :
+Gunakan password yang benar apabila akun MySQL pada komputer memiliki password. Jangan mengosongkan password jika konfigurasi MySQL memang menggunakan password.
+
+------------------------------------------------------------------
+
+5. SECURITY VULNERABILITY (SQL INJECTION)
+------------------------------------------------------------------
+
+File           : proses-pendaftaran-2.php
+Baris (Est)    : 16-18
+
+Kode Awal      :
+$sql = "INSERT INTO calon_siswa (nama, alamat, jenis_kelamin, agama,
+sekolah_asal) VALUE ('$nama', '$alamat', '$jk', '$agama', '$sekolah')";
+$query = mysqli_query($db, $sql);
+
+Jenis Error    : Security Vulnerability / Security Flaw
+
+Penyebab       :
+Data dari formulir dimasukkan langsung ke dalam query SQL melalui interpolasi variabel. Cara ini berisiko terhadap SQL Injection karena input pengguna dapat memengaruhi struktur perintah SQL.
+
+Perbaikan      :
+Menggunakan Prepared Statements dengan parameter binding agar input pengguna diperlakukan sebagai nilai, bukan sebagai bagian dari perintah SQL.
+
+Kode Baru      :
+$sql = "INSERT INTO calon_siswa
+        (nama, alamat, jenis_kelamin, agama, sekolah_asal)
+        VALUES (?, ?, ?, ?, ?)";
+
+$stmt = mysqli_prepare($db, $sql);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "sssss",
+    $nama,
+    $alamat,
+    $jk,
+    $agama,
+    $sekolah
+);
+
+$query = mysqli_stmt_execute($stmt);
+
+------------------------------------------------------------------
+
+6. PERBAIKAN TAMBAHAN (VALIDASI INPUT FORMULIR)
+------------------------------------------------------------------
+
+File           : form-daftar.php
+Bagian         : Elemen input pada formulir
+
+Kondisi Awal   :
+Kolom formulir belum menggunakan atribut required. Pengguna dapat mengirim formulir tanpa mengisi seluruh data yang diperlukan. Selain itu, pilihan jenis kelamin belum diwajibkan untuk dipilih.
+
+Jenis Masalah  : Validasi Input
+
+Penyebab       :
+Formulir belum membatasi pengiriman data kosong melalui validasi HTML di sisi browser.
+
+Perbaikan      :
+Menambahkan atribut required pada kolom nama, alamat, jenis kelamin, agama, dan sekolah asal. Validasi sisi server juga sebaiknya dilakukan pada file proses-pendaftaran-2.php karena validasi browser dapat dilewati.
+
+Contoh Kode    :
+<input type="text" name="nama" id="nama"
+       placeholder="Nama lengkap" required>
+
+<textarea name="alamat" id="alamat" required></textarea>
+
+<input type="radio" name="jenis_kelamin"
+       value="laki-laki" required>
+
+<select name="agama" id="agama" required>
+    ...
+</select>
+
+<input type="text" name="sekolah_asal"
+       id="sekolah_asal" placeholder="Nama sekolah" required>
+
+Catatan        :
+Ini merupakan peningkatan validasi, bukan penyebab parse error yang sudah ditemukan pada kode PHP.
+
+------------------------------------------------------------------
+
+KESIMPULAN
+------------------------------------------------------------------
+
+Berdasarkan pemeriksaan terhadap file form-daftar.php, koneksi.php, dan proses-pendaftaran-2.php, ditemukan beberapa masalah pada aplikasi pendaftaran siswa baru. Masalah tersebut meliputi kesalahan penulisan variabel, tujuan redirect yang berpotensi tidak sesuai dengan nama file yang tersedia, deklarasi DOCTYPE HTML yang tidak valid, kemungkinan ketidaksesuaian password database, serta risiko SQL Injection akibat penggunaan query SQL secara langsung.
+
+Perbaikan dilakukan dengan menambahkan tanda dollar ($) pada variabel sekolah, menyesuaikan tujuan redirect dengan file formulir yang tersedia, menggunakan deklarasi <!DOCTYPE html>, menyesuaikan password dengan konfigurasi MySQL lokal, serta mengganti query langsung dengan Prepared Statements.
+
+Selain itu, atribut required dapat ditambahkan pada elemen formulir untuk membantu mencegah pengiriman data kosong. Validasi di sisi server tetap diperlukan agar data yang diterima aplikasi dapat diperiksa kembali.
+
+Setelah perbaikan diterapkan, lakukan pengujian dengan memastikan koneksi database berhasil, formulir dapat ditampilkan, data dapat dikirim menggunakan metode POST, dan data tersimpan pada database pendaftaran_siswa di tabel calon_siswa. Keberhasilan penyimpanan harus dipastikan melalui pengujian langsung pada lingkungan XAMPP/MySQL yang digunakan.
+
+Dengan demikian, proses deteksi dan perbaikan ini membantu meningkatkan ketepatan fungsi, keandalan, dan keamanan aplikasi pendaftaran siswa baru.
+
+------------------------------------------------------------------
+AKHIR DOKUMENTASI
+------------------------------------------------------------------
