@@ -214,5 +214,3 @@ Setelah perbaikan diterapkan, lakukan pengujian dengan memastikan koneksi databa
 Dengan demikian, proses deteksi dan perbaikan ini membantu meningkatkan ketepatan fungsi, keandalan, dan keamanan aplikasi pendaftaran siswa baru.
 
 ------------------------------------------------------------------
-AKHIR DOKUMENTASI
-------------------------------------------------------------------
