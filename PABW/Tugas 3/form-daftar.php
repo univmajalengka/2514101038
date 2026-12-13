@@ -1,4 +1,4 @@
-<DOCTYPE >
+<!DOCTYPE html>
 <html>
 <head>
     <title>Formulir Pendaftaran Siswa Baru | SMK Coding</title>
@@ -130,14 +130,14 @@
             <div class="form-group">
                 <label for="nama">Nama:</label>
                 <input type="text" name="nama"
-                       id="nama"
-                       placeholder="Nama lengkap">
+                    id="nama"
+                    placeholder="Nama lengkap" required>
             </div>
 
             <div class="form-group">
                 <label for="alamat">Alamat:</label>
                 <textarea name="alamat"
-                          id="alamat"></textarea>
+                    id="alamat" required></textarea>
             </div>
 
             <div class="form-group">
@@ -146,15 +146,15 @@
                 <div class="radio-group">
                     <label>
                         <input type="radio"
-                               name="jenis_kelamin"
-                               value="laki-laki">
+                            name="jenis_kelamin"
+                            value="laki-laki" required>
                         Laki-laki
                     </label>
 
                     <label>
                         <input type="radio"
                                name="jenis_kelamin"
-                               value="perempuan">
+                               value="perempuan" required>
                         Perempuan
                     </label>
                 </div>
@@ -163,7 +163,7 @@
             <div class="form-group">
                 <label for="agama">Agama:</label>
 
-                <select name="agama" id="agama">
+                <select name="agama" id="agama" required>
                     <option>Islam</option>
                     <option>Kristen</option>
                     <option>Hindu</option>
@@ -176,9 +176,9 @@
                 <label for="sekolah_asal">Sekolah Asal:</label>
 
                 <input type="text"
-                       name="sekolah_asal"
-                       id="sekolah_asal"
-                       placeholder="Nama sekolah">
+                    name="sekolah_asal"
+                    id="sekolah_asal"
+                    placeholder="Nama sekolah" required>
             </div>
 
             <div class="form-group">
